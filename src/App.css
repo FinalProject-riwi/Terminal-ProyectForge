@@ -626,6 +626,25 @@
   flex-direction: column;
   gap: 5px;
   white-space: pre-wrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(134, 231, 255, 0.35) transparent;
+}
+
+.terminal-output::-webkit-scrollbar {
+  height: 6px;
+}
+
+.terminal-output::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.terminal-output::-webkit-scrollbar-thumb {
+  background: rgba(134, 231, 255, 0.35);
+  border-radius: 999px;
 }
 
 .terminal-line {
@@ -641,6 +660,29 @@
   color: #e7efe0;
   font-size: 0.87rem;
   letter-spacing: 0.02em;
+  /* Las tablas ASCII no deben envolver: se desplazan horizontalmente
+     dentro de .terminal-output en lugar de romper su alineacion */
+  white-space: pre;
+  flex-shrink: 0;
+  width: max-content;
+}
+
+.terminal-scroll-hint {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin: -2px 0 2px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(134, 231, 255, 0.18);
+  background: rgba(134, 231, 255, 0.08);
+  color: var(--accent);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .terminal-line--muted {
@@ -851,6 +893,14 @@
 
   .terminal-window__body {
     min-height: 360px;
+  }
+
+  .terminal-line--ascii {
+    font-size: 0.72rem;
+  }
+
+  .terminal-scroll-hint {
+    display: inline-flex;
   }
 
   .button,

@@ -405,6 +405,10 @@ function TerminalWindow({
   spinKey: number
   direction: 'left' | 'right'
 }) {
+  const hasWideTable = step.terminal.lines.some(
+    (line) => line.kind === 'ascii' && line.text.length > 60,
+  )
+
   return (
     <div className={`terminal-shell terminal-shell--${direction}`} key={spinKey}>
       <div className={`terminal-window terminal-window--${direction}`}>
@@ -427,6 +431,12 @@ function TerminalWindow({
             </span>
             <span className="terminal-command__text">{step.terminal.command}</span>
           </div>
+
+          {hasWideTable && (
+            <span className="terminal-scroll-hint">
+              ⇆ Desliza para ver la tabla completa
+            </span>
+          )}
 
           <div className="terminal-output">
             {step.terminal.lines.map((line, index) => (
