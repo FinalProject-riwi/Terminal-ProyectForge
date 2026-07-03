@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="TabBuilder icon">
+  <defs>
+    <linearGradient id="ring" x1="72" y1="66" x2="438" y2="446" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0f7cff" />
+      <stop offset="0.52" stop-color="#31c6d8" />
+      <stop offset="1" stop-color="#33d18a" />
+    </linearGradient>
+    <linearGradient id="leftAccent" x1="114" y1="114" x2="250" y2="246" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0b63ff" />
+      <stop offset="1" stop-color="#2da6ff" />
+    </linearGradient>
+    <linearGradient id="rightAccent" x1="262" y1="126" x2="394" y2="258" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#32d2da" />
+      <stop offset="1" stop-color="#27e19f" />
+    </linearGradient>
+    <linearGradient id="mark" x1="194" y1="180" x2="318" y2="356" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1c8dff" />
+      <stop offset="0.72" stop-color="#31d6d3" />
+      <stop offset="1" stop-color="#30d98d" />
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#0c1830" flood-opacity="0.15" />
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="128" fill="#f6f8fb" />
+  <g filter="url(#shadow)">
+    <circle cx="256" cy="256" r="190" fill="#ffffff" />
+    <circle cx="256" cy="256" r="190" fill="none" stroke="url(#ring)" stroke-width="40" />
+  </g>
+
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M190 162 114 210 190 258" stroke="url(#leftAccent)" stroke-width="34" />
+    <path d="M322 162 398 210 322 258" stroke="url(#rightAccent)" stroke-width="34" />
+    <path d="M252 136v210" stroke="url(#mark)" stroke-width="38" />
+    <path d="M210 242h84" stroke="url(#mark)" stroke-width="30" />
+    <path d="M214 294h68" stroke="url(#mark)" stroke-width="30" />
+    <path d="M208 310 250 352 324 272" stroke="url(#mark)" stroke-width="34" />
+  </g>
+
+  <g fill="url(#mark)">
+    <circle cx="206" cy="208" r="10" />
+    <circle cx="312" cy="208" r="10" />
+    <circle cx="206" cy="304" r="10" />
+    <circle cx="312" cy="304" r="10" />
+  </g>
+</svg>
