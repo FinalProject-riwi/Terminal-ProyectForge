@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import './App.css'
 
 type TerminalLine = {
@@ -400,10 +400,20 @@ function TerminalWindow({
   step,
   spinKey,
   direction,
+  draggable = false,
+  onBarPointerDown,
+  onBarPointerMove,
+  onBarPointerUp,
+  onBarPointerCancel,
 }: {
   step: JourneyStep
   spinKey: number
   direction: 'left' | 'right'
+  draggable?: boolean
+  onBarPointerDown?: (event: ReactPointerEvent<HTMLDivElement>) => void
+  onBarPointerMove?: (event: ReactPointerEvent<HTMLDivElement>) => void
+  onBarPointerUp?: (event: ReactPointerEvent<HTMLDivElement>) => void
+  onBarPointerCancel?: (event: ReactPointerEvent<HTMLDivElement>) => void
 }) {
   const hasWideTable = step.terminal.lines.some(
     (line) => line.kind === 'ascii' && line.text.length > 60,
@@ -412,7 +422,13 @@ function TerminalWindow({
   return (
     <div className={`terminal-shell terminal-shell--${direction}`} key={spinKey}>
       <div className={`terminal-window terminal-window--${direction}`}>
-        <div className="terminal-window__bar">
+        <div
+          className={`terminal-window__bar${draggable ? ' terminal-window__bar--draggable' : ''}`}
+          onPointerDown={onBarPointerDown}
+          onPointerMove={onBarPointerMove}
+          onPointerUp={onBarPointerUp}
+          onPointerCancel={onBarPointerCancel}
+        >
           <span className="traffic-lights" aria-hidden="true">
             <span />
             <span />
@@ -453,6 +469,126 @@ function TerminalWindow({
           </div>
         </div>
       </div>
+    </div>
+  )
+}
+
+function getDefaultFloatPosition() {
+  if (typeof window === 'undefined') {
+    return { x: 16, y: 16 }
+  }
+
+  const width = Math.min(window.innerWidth * 0.82, 300)
+  const estimatedHeight = 300
+
+  return {
+    x: Math.max(10, window.innerWidth - width - 16),
+    y: Math.max(10, window.innerHeight - estimatedHeight - 96),
+  }
+}
+
+function clampFloatPosition(
+  x: number,
+  y: number,
+  box: HTMLDivElement | null,
+) {
+  const width = box?.offsetWidth ?? 260
+  const height = box?.offsetHeight ?? 240
+  const maxX = Math.max(8, window.innerWidth - width - 8)
+  const maxY = Math.max(8, window.innerHeight - height - 8)
+
+  return {
+    x: Math.min(Math.max(8, x), maxX),
+    y: Math.min(Math.max(8, y), maxY),
+  }
+}
+
+function FloatingTerminal({
+  step,
+  spinKey,
+  direction,
+}: {
+  step: JourneyStep
+  spinKey: number
+  direction: 'left' | 'right'
+}) {
+  const boxRef = useRef<HTMLDivElement | null>(null)
+  const [position, setPosition] = useState(getDefaultFloatPosition)
+  const dragState = useRef<{
+    pointerId: number
+    offsetX: number
+    offsetY: number
+  } | null>(null)
+
+  // Re-clamp once mounted, using the real measured size instead of the estimate.
+  useEffect(() => {
+    setPosition((current) => clampFloatPosition(current.x, current.y, boxRef.current))
+  }, [])
+
+  useEffect(() => {
+    const onResize = () => {
+      setPosition((current) => clampFloatPosition(current.x, current.y, boxRef.current))
+    }
+
+    window.addEventListener('resize', onResize)
+    window.addEventListener('orientationchange', onResize)
+
+    return () => {
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('orientationchange', onResize)
+    }
+  }, [])
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+
+    dragState.current = {
+      pointerId: event.pointerId,
+      offsetX: event.clientX - position.x,
+      offsetY: event.clientY - position.y,
+    }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragState.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+
+    const next = clampFloatPosition(
+      event.clientX - drag.offsetX,
+      event.clientY - drag.offsetY,
+      boxRef.current,
+    )
+    setPosition(next)
+  }
+
+  const endDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragState.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+
+    dragState.current = null
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    }
+  }
+
+  return (
+    <div
+      ref={boxRef}
+      className="terminal-float"
+      aria-label="Terminal flotante, arrastrable"
+      style={{ transform: `translate3d(${position.x}px, ${position.y}px, 0)` }}
+    >
+      <TerminalWindow
+        step={step}
+        spinKey={spinKey}
+        direction={direction}
+        draggable
+        onBarPointerDown={handlePointerDown}
+        onBarPointerMove={handlePointerMove}
+        onBarPointerUp={endDrag}
+        onBarPointerCancel={endDrag}
+      />
     </div>
   )
 }
@@ -709,6 +845,12 @@ function App() {
           </div>
         </aside>
       </section>
+
+      <FloatingTerminal
+        step={activeStep}
+        spinKey={spinKey}
+        direction={terminalDirection}
+      />
     </main>
   )
 }
